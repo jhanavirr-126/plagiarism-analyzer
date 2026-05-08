@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Plagiarism Analyser</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+            min-height: 100vh;
+        }
+        nav {
+            background: linear-gradient(90deg, #8B0000 0%, #B22222 100%);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h2 { color: white; }
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            margin-left: 1rem;
+        }
+        nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        .welcome { text-align: center; margin-bottom: 2rem; }
+        .welcome h1 { color: #8B0000; }
+        .action-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(90deg, #8B0000 0%, #B22222 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            margin: 1rem;
+        }
+        .action-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(139, 0, 0, 0.4); }
+        .history-section { margin-top: 3rem; }
+        .history-section h2 { color: #8B0000; margin-bottom: 1rem; }
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .analysis-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+        .analysis-card.green { border-left-color: #28a745; }
+        .analysis-card.yellow { border-left-color: #ffc107; }
+        .analysis-card.red { border-left-color: #dc3545; }
+        .analysis-card h3 { 
+            color: #333; 
+            margin-bottom: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+        .analysis-card p { color: #666; margin: 0.5rem 0; }
+        .score {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+        .score.green { color: #28a745; }
+        .score.yellow { color: #ffc107; }
+        .score.red { color: #dc3545; }
+        .btn-view {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: #8B0000;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+        .btn-view:hover { background: #B22222; }
+        .no-history {
+            text-align: center;
+            color: #666;
+            padding: 3rem;
+            background: white;
+            border-radius: 15px;
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <h2>Plagiarism Analyser</h2>
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('upload_analysis') }}">New Analysis</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome">
+            <h1>Welcome, {{ current_user.username }}!</h1>
+            <p>Start analyzing documents for plagiarism</p>
+            <a href="{{ url_for('upload_analysis') }}" class="action-btn">+ Upload New Document</a>
+        </div>
+
+        <div class="history-section">
+            <h2>Your Analysis History</h2>
+            {% if analyses %}
+                <div class="analysis-grid">
+                    {% for analysis in analyses %}
+                        <div class="analysis-card {{ analysis.status }}">
+                            {% if analysis.filename|length > 25 %}
+                                <h3 class="tooltip">{{ analysis.filename[:25] }}...
+                                    <span class="tooltiptext">{{ analysis.filename }}</span>
+                                </h3>
+                            {% else %}
+                                <h3>{{ analysis.filename }}</h3>
+                            {% endif %}
+                            <p><strong>Type:</strong> {{ analysis.file_type }}</p>
+                            <p><strong>Language:</strong> {{ analysis.language or 'Unknown' }}</p>
+                            <p><strong>Date:</strong> {{ analysis.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <div class="score {{ analysis.status }}">{{ "%.2f"|format(analysis.plagiarism_score) }}%</div>
+                            <a href="{{ url_for('result', analysis_id=analysis.id) }}" class="btn-view">View Report</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-history">
+                    <h3>No analysis history yet</h3>
+                    <p>Upload your first document to get started!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

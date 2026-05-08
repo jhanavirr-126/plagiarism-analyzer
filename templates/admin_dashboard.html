@@ -1,0 +1,182 @@
+<!-- admin_dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Plagiarism Analyser</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+            min-height: 100vh;
+        }
+        nav {
+            background: linear-gradient(90deg, #8B0000 0%, #B22222 100%);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h2 { color: white; }
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            margin-left: 1rem;
+        }
+        nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 4px solid #8B0000;
+        }
+        .stat-card h3 { color: #8B0000; font-size: 2rem; margin-bottom: 0.5rem; }
+        .stat-card p { color: #666; }
+        .section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .section h2 { color: #8B0000; margin-bottom: 1rem; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #8B0000;
+            color: white;
+            font-weight: bold;
+        }
+        tr:hover { background: #f5f5f5; }
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .badge.admin { background: #8B0000; color: white; }
+        .badge.user { background: #28a745; color: white; }
+        .badge.green { background: #28a745; color: white; }
+        .badge.yellow { background: #ffc107; color: #333; }
+        .badge.red { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <nav>
+        <h2>🔐 Admin Panel</h2>
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <h3>{{ users|length }}</h3>
+                <p>Total Users</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ analyses|length }}</h3>
+                <p>Total Analyses</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ analyses|selectattr('status', 'equalto', 'green')|list|length }}</h3>
+                <p>Safe Documents</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ analyses|selectattr('status', 'equalto', 'red')|list|length }}</h3>
+                <p>High Plagiarism</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>All Users</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Registered</th>
+                        <th>Analyses Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                <span class="badge {{ 'admin' if user.is_admin else 'user' }}">
+                                    {{ 'Admin' if user.is_admin else 'User' }}
+                                </span>
+                            </td>
+                            <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ user.analyses|length }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>All Analyses</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Filename</th>
+                        <th>Type</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                        <th>Language</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for analysis in analyses %}
+                        <tr>
+                            <td>{{ analysis.id }}</td>
+                            <td>{{ analysis.user.username }}</td>
+                            <td>{{ analysis.filename }}</td>
+                            <td>{{ analysis.file_type }}</td>
+                            <td>{{ "%.2f"|format(analysis.plagiarism_score) }}%</td>
+                            <td>
+                                <span class="badge {{ analysis.status }}">
+                                    {{ analysis.status.upper() }}
+                                </span>
+                            </td>
+                            <td>{{ analysis.language or 'Unknown' }}</td>
+                            <td>{{ analysis.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

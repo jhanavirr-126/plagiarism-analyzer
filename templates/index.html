@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plagiarism Analyser - Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            background: linear-gradient(90deg, #8B0000 0%, #B22222 100%);
+            padding: 1rem 5%;
+            box-shadow: 0 2px 10px rgba(139, 0, 0, 0.3);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        nav ul li a:hover {
+            background: white;
+            color: #8B0000;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 5rem 2rem;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin-right: 1rem;
+        }
+
+        .hero h1 {
+            color: #8B0000;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #8B0000;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #B22222;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 0, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #8B0000;
+            border: 2px solid #8B0000;
+        }
+
+        .btn-secondary:hover {
+            background: #8B0000;
+            color: white;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 3rem 5%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: #8B0000;
+        }
+
+        .feature-card h3 {
+            color: #8B0000;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: #666;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(90deg, #8B0000 0%, #B22222 100%);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            margin: 0 1rem;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="{{ url_for('login') }}">User Login</a></li>
+            <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+        </ul>
+    </nav>
+
+    <div class="hero">
+        <div class="logo-container">
+            <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="#8B0000"/>
+                <path d="M30,30 L70,30 L70,70 L30,70 Z" fill="white"/>
+                <path d="M40,40 L60,40 L60,45 L40,45 Z" fill="#8B0000"/>
+                <path d="M40,50 L60,50 L60,55 L40,55 Z" fill="#8B0000"/>
+                <path d="M40,60 L50,60 L50,65 L40,65 Z" fill="#8B0000"/>
+                <path d="M55,60 L60,60 L60,65 L55,65 Z" fill="#8B0000"/>
+            </svg>
+            <h1>Plagiarism Analyser</h1>
+        </div>
+        <p>Detect plagiarism with AI-powered technology</p>
+        <div class="btn-group">
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="feature-card">
+            <h3>📄 Multiple Formats</h3>
+            <p>Upload PDF, Text, and DOCX files for analysis</p>
+        </div>
+        <div class="feature-card">
+            <h3>🌍 Multi-Language</h3>
+            <p>Detect plagiarism in multiple languages</p>
+        </div>
+        <div class="feature-card">
+            <h3>📊 Visual Reports</h3>
+            <p>Get detailed reports with pie charts and drill-down analysis</p>
+        </div>
+        <div class="feature-card">
+            <h3>🎨 Color Coded</h3>
+            <p>Green (<20%), Yellow (20-40%), Red (>40%)</p>
+        </div>
+    </div>
+
+    <footer id="about">
+        <h3>About Us</h3>
+        <p>We provide advanced plagiarism detection using machine learning algorithms.</p>
+        <div id="contact" style="margin-top: 1rem;">
+            <h4>Contact Information</h4>
+            <p>Email: support@plagiarismanalyser.com | Phone: +91 1234567890</p>
+        </div>
+        <p style="margin-top: 2rem;">&copy; 2025 Plagiarism Analyser. All Rights Reserved.</p>
+    </footer>
+</body>
+</html>

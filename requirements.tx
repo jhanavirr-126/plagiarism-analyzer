@@ -1,0 +1,17 @@
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Werkzeug==3.0.1
+PyPDF2==3.0.1
+python-docx==1.1.0
+scikit-learn
+nltk==3.8.1
+pandas
+numpy
+matplotlib
+reportlab==4.0.7
+SpeechRecognition==3.10.1
+pydub==0.25.1
+langdetect==1.0.9
+googletrans==4.0.0rc1
+Pillow
